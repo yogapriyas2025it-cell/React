@@ -9,7 +9,6 @@ export default function Signup() {
     formState: { errors }
   } = useForm();
 
-  // Registration Function
   async function registration(data) {
 
     try {
@@ -24,7 +23,15 @@ export default function Signup() {
         body: JSON.stringify(data)
       });
 
-      const result = await response.json();
+      const text = await response.text();
+
+      let result;
+
+      try {
+        result = JSON.parse(text);
+      } catch {
+        throw new Error('Backend returned HTML instead of JSON. Check backend terminal.');
+      }
 
       if (!response.ok) {
         throw new Error(result.msg || 'Registration failed');
@@ -41,12 +48,10 @@ export default function Signup() {
   }
 
   return (
-
     <form onSubmit={handleSubmit(registration)}>
 
       <h2>Signup Form</h2>
 
-      {/* Username */}
       <input
         type="text"
         placeholder="Username"
@@ -56,11 +61,8 @@ export default function Signup() {
         })}
       />
 
-      {errors.username && (
-        <p>Username is required</p>
-      )}
+      {errors.username && <p>Username is required</p>}
 
-      {/* Email */}
       <input
         type="email"
         placeholder="Email"
@@ -70,11 +72,8 @@ export default function Signup() {
         })}
       />
 
-      {errors.email && (
-        <p>Enter a valid email</p>
-      )}
+      {errors.email && <p>Enter a valid email</p>}
 
-      {/* Password */}
       <input
         type="password"
         placeholder="Password"
@@ -84,18 +83,14 @@ export default function Signup() {
         })}
       />
 
-      {errors.password && (
-        <p>Password must be at least 8 characters</p>
-      )}
+      {errors.password && <p>Password must be at least 8 characters</p>}
 
-      {/* Role */}
       <select {...register("role")}>
         <option value="seller">Seller</option>
         <option value="buyer">Buyer</option>
         <option value="admin">Admin</option>
       </select>
 
-      {/* Submit */}
       <input type="submit" value="Register" />
 
     </form>
